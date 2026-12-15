@@ -1,122 +1,19 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>قروب السوالف 💬</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#d1d7db;display:flex;justify-content:center;height:100dvh;overflow:hidden}
-.app{width:100%;max-width:480px;height:100%;background:#efeae2;display:flex;flex-direction:column;position:relative;box-shadow:0 4px 15px rgba(0,0,0,.15)}
-.hdr{background:#008069;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.2);z-index:10}
-.av{width:42px;height:42px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.info{flex:1;overflow:hidden}.trow{display:flex;align-items:center;justify-content:space-between}
-.gname{font-size:17px;font-weight:700}.badge{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:12px;font-size:11px;display:flex;align-items:center;gap:4px}
-.dot{width:7px;height:7px;background:#25d366;border-radius:50%;display:inline-block}
-.mlist{font-size:12px;color:#e2f5f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
-.sys{align-self:center;background:#fdf4c5;color:#54656f;font-size:12px;padding:5px 12px;border-radius:8px;text-align:center;max-width:85%;margin:4px 0}
-.mw{display:flex;flex-direction:column;max-width:80%}.mw.other{align-self:flex-start}.mw.me{align-self:flex-end}
-.mb{padding:6px 10px 8px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.12);word-wrap:break-word;font-size:15px;line-height:1.4;color:#111b21}
-.mw.other .mb{background:#fff;border-top-right-radius:0}.mw.me .mb{background:#d9fdd3;border-top-left-radius:0}
-.sname{font-size:12.5px;font-weight:700;margin-bottom:3px;display:block}
-.meta{display:inline-flex;align-items:center;gap:3px;float:left;margin:6px 8px 0 0;font-size:10.5px;color:#667781}.ticks{color:#53bdeb;font-weight:700}
-.ftr{background:#f0f2f5;padding:8px 10px;display:flex;align-items:center;gap:8px}
-.ibox{flex:1;background:#fff;border-radius:24px;padding:9px 16px;display:flex;align-items:center}
-.ibox input{width:100%;border:none;outline:none;font-size:15px;background:transparent;color:#111b21}
-.sbtn{width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.sbtn svg{width:20px;height:20px;fill:currentColor;transform:rotate(180deg)}
-.modal{position:fixed;inset:0;background:rgba(11,20,26,.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
-.mcard{background:#fff;width:100%;max-width:340px;border-radius:16px;padding:24px 20px;text-align:center}
-.mcard h2{color:#111b21;font-size:20px;margin-bottom:6px}.mcard p{color:#667781;font-size:13.5px;margin-bottom:16px}
-.mcard input{width:100%;padding:12px;border:2px solid #e9edef;border-radius:10px;font-size:15px;outline:none;text-align:center;margin-bottom:14px}
-.mcard button{width:100%;padding:12px;background:#008069;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="app">
-  <div class="hdr">
-    <div class="av">💬</div>
-    <div class="info">
-      <div class="trow"><span class="gname">قروب السوالف</span><span class="badge"><span class="dot"></span><span id="cnt">1</span> متصل</span></div>
-      <div class="mlist" id="mem">أنت</div>
-    </div>
-  </div>
-  <div class="chat" id="chat"><div class="sys">🔒 الرسائل في هذا القروب محفوظة وتظهر لجميع الأعضاء.</div></div>
-  <div class="ftr">
-    <div class="ibox"><input type="text" id="inp" placeholder="مراسلة قروب السوالف..." autocomplete="off"></div>
-    <button class="sbtn" onclick="send()"><svg viewBox="0 0 24 24"><path d="M1.101 21.757L23.8 12.028 1.101 2.3l.011 7.912 13.623 1.816-13.623 1.817-.011 7.912z"/></svg></button>
-  </div>
-</div>
-<div class="modal" id="mod">
-  <div class="mcard">
-    <div style="font-size:36px;margin-bottom:8px">👋</div>
-    <h2>حياك في قروب السوالف</h2>
-    <p>اكتب اسمك أو يوزرك (ملاحظة: ما تقدر تغيره بعد الدخول)</p>
-    <input type="text" id="uinp" placeholder="مثلاً: أبو فهد، نورة..." maxlength="20">
-    <button onclick="saveU()">تأكيد ودخول القروب</button>
-  </div>
-</div>
-<script>
-const CH="qroub_alsawalef_wa_live_998877",API="https://"+"ntfy.sh/"+CH,COLS=["#e542a3","#1fa855","#027eb5","#d46b08","#8e44ad","#c0392b","#008069","#2980b9"];
-let me=localStorage.getItem("wa_u_locked")||"",uid=localStorage.getItem("wa_id")||("u_"+Math.random().toString(36).slice(2,9));
-localStorage.setItem("wa_id",uid);
-let act={},ids=new Set();
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>قروب السوالف</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}body{background:#d1d7db;display:flex;justify-content:center;height:100dvh;overflow:hidden}.app{width:100%;max-width:480px;height:100%;background:#efeae2;display:flex;flex-direction:column}.hdr{background:#008069;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px}.av{width:40px;height:40px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:20px}.info{flex:1;overflow:hidden}.trow{display:flex;justify-content:space-between;align-items:center}.badge{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:12px;font-size:11px}.mlist{font-size:12px;color:#e2f5f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbtn{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}.chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.sys{align-self:center;background:#fdf4c5;color:#54656f;font-size:12px;padding:5px 12px;border-radius:8px}.mw{display:flex;flex-direction:column;max-width:80%}.mw.other{align-self:flex-start}.mw.me{align-self:flex-end}.mb{padding:6px 10px 8px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.1);word-wrap:break-word;font-size:15px;color:#111b21}.mw.other .mb{background:#fff}.mw.me .mb{background:#d9fdd3}.sname{font-size:12px;font-weight:700;margin-bottom:2px;display:block}.meta{float:left;margin:6px 8px 0 0;font-size:10px;color:#667781}.ftr{background:#f0f2f5;padding:8px;display:flex;gap:8px}.ibox{flex:1;background:#fff;border-radius:24px;padding:9px 15px}.ibox input{width:100%;border:none;outline:none;font-size:15px}.sbtn{width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;border:none;font-size:18px;cursor:pointer}.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px}.mcard{background:#fff;width:100%;max-width:340px;border-radius:16px;padding:22px;text-align:center}.mcard input{width:100%;padding:12px;border:2px solid #e9edef;border-radius:10px;font-size:15px;text-align:center;margin:14px 0}.mcard button{width:100%;padding:12px;background:#008069;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700}</style></head><body><div class="app"><div class="hdr"><div class="av">💬</div><div class="info"><div class="trow"><b>قروب السوالف</b><span class="badge">🟢 <span id="cnt">1</span> متصل</span></div><div class="mlist" id="mem">أنت</div></div><button class="cbtn" onclick="openM()">⋮</button></div><div class="chat" id="chat"><div class="sys">🔒 الرسائل محفوظة وتظهر لجميع الأعضاء.</div></div><div class="ftr"><div class="ibox"><input id="inp" placeholder="مراسلة قروب السوالف..."></div><button class="sbtn" onclick="send()">➤</button></div></div><div class="modal" id="mod"><div class="mcard"><h3>حياك في قروب السوالف 👋</h3><p style="font-size:13px;color:#667781;margin-top:5px">اكتب اسمك أو يوزرك (وإذا غيرته بيتحدث على كل رسايلك)</p><input id="uinp" placeholder="اسمك أو لقبك..." maxlength="20"><button onclick="saveU()">دخول القروب</button></div></div><script>
+const API="https://"+"ntfy.sh/qroub_alsawalef_wa_live_998877",COLS=["#e542a3","#1fa855","#027eb5","#d46b08","#8e44ad","#c0392b","#008069"];
+let me=localStorage.getItem("wa_u")||"",uid=localStorage.getItem("wa_id")||("u_"+Math.random().toString(36).slice(2,9));localStorage.setItem("wa_id",uid);
+let act={},uN={},ids=new Set();if(me)uN[uid]=me;
 const chat=document.getElementById("chat"),inp=document.getElementById("inp"),mod=document.getElementById("mod"),uinp=document.getElementById("uinp");
 window.onload=()=>{if(!me)mod.style.display="flex";else{mod.style.display="none";init();}};
-function saveU(){
-  if(me)return;
-  const v=uinp.value.trim();if(!v)return alert("اكتب اسمك أو يوزرك أولاً!");
-  me=v;localStorage.setItem("wa_u_locked",me);mod.style.display="none";
-  init();ping("join");
-}
+function openM(){uinp.value=me;mod.style.display="flex";}
+function saveU(){const v=uinp.value.trim();if(!v)return alert("اكتب اسمك!");const f=!me,o=me;me=v;localStorage.setItem("wa_u",me);mod.style.display="none";updN(uid,me);if(f){init();ping("join");}else if(o!==me){ping("rename");updH();}}
+function updN(id,n){uN[id]=n;document.querySelectorAll('.sname[data-u="'+id+'"]').forEach(e=>{e.innerText=n;e.style.color=col(n);});try{let h=JSON.parse(localStorage.getItem("wa_h")||"[]"),c=0;h.forEach(x=>{if(x.uid===id&&x.n!==n){x.n=n;c=1;}});if(c)localStorage.setItem("wa_h",JSON.stringify(h));}catch(e){}}
 function col(n){let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return COLS[Math.abs(h)%COLS.length];}
-function tm(t){const d=new Date(t);let h=d.getHours(),m=d.getMinutes(),ap=h>=12?"م":"ص";h=h%12||12;return h+":"+(m<10?"0"+m:m)+" "+ap;}
-function updHdr(){
-  const now=Date.now();if(me)act[uid]={n:me,t:now};
-  const names=[];let c=0;
-  for(const[k,v]of Object.entries(act)){if(now-v.t<45000){c++;k===uid?names.unshift("أنت ("+me+")"):names.push(v.n);}else delete act[k];}
-  document.getElementById("cnt").innerText=c||1;document.getElementById("mem").innerText=names.join("، ");
-}
+function tm(t){const d=new Date(t);let h=d.getHours(),m=d.getMinutes(),a=h>=12?"م":"ص";h=h%12||12;return h+":"+(m<10?"0"+m:m)+" "+a;}
+function updH(){const now=Date.now();if(me)act[uid]={n:me,t:now};const ns=[];let c=0;for(const[k,v]of Object.entries(act)){if(now-v.t<45000){c++;k===uid?ns.unshift("أنت ("+me+")"):ns.push(uN[k]||v.n);}else delete act[k];}document.getElementById("cnt").innerText=c||1;document.getElementById("mem").innerText=ns.join("، ");}
 function ping(tp){if(me)fetch(API,{method:"POST",body:JSON.stringify({tp,uid,n:me,t:Date.now()})}).catch(()=>{});}
-function send(){
-  const txt=inp.value.trim();if(!txt||!me)return;inp.value="";
-  const p={tp:"chat",id:"m_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),uid,n:me,txt,t:Date.now()};
-  draw(p);saveLocal(p);fetch(API,{method:"POST",body:JSON.stringify(p)}).catch(()=>{});
-}
+function send(){const txt=inp.value.trim();if(!txt||!me)return;inp.value="";const p={tp:"chat",id:"m_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),uid,n:me,txt,t:Date.now()};draw(p);sav(p);fetch(API,{method:"POST",body:JSON.stringify(p)}).catch(()=>{});}
 inp.addEventListener("keypress",e=>{if(e.key==="Enter")send();});
-function saveLocal(d){
-  try{
-    let h=JSON.parse(localStorage.getItem("wa_hist")||"[]");
-    if(!h.some(x=>x.id===d.id)){h.push(d);if(h.length>300)h=h.slice(-300);localStorage.setItem("wa_hist",JSON.stringify(h));}
-  }catch(e){}
-}
-function loadLocal(){
-  try{
-    const h=JSON.parse(localStorage.getItem("wa_hist")||"[]");
-    h.forEach(d=>{if(d.tp==="chat")draw(d);});
-  }catch(e){}
-}
-function draw(d){
-  if(ids.has(d.id))return;ids.add(d.id);
-  const isMe=d.uid===uid,w=document.createElement("div");w.className="mw "+(isMe?"me":"other");
-  const b=document.createElement("div");b.className="mb";
-  if(!isMe){const s=document.createElement("span");s.className="sname";s.style.color=col(d.n);s.innerText=d.n;b.appendChild(s);}
-  const tx=document.createElement("span");tx.innerText=d.txt;b.appendChild(tx);
-  const mt=document.createElement("span");mt.className="meta";mt.innerHTML=tm(d.t)+(isMe?' <span class="ticks">✓✓</span>':'');b.appendChild(mt);
-  w.appendChild(b);chat.appendChild(w);chat.scrollTop=chat.scrollHeight;
-}
-function sys(t){const d=document.createElement("div");d.className="sys";d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
-function init(){
-  loadLocal();updHdr();ping("ping");setInterval(()=>{ping("ping");updHdr();},15000);
-  const es=new EventSource(API+"/sse?since=all");
-  es.onmessage=e=>{try{
-    const r=JSON.parse(e.data);if(!r.message)return;const d=JSON.parse(r.message);
-    if(d.uid&&d.n&&(Date.now()-d.t)<45000){act[d.uid]={n:d.n,t:d.t};updHdr();}
-    if(d.tp==="chat"){draw(d);saveLocal(d);}
-    else if(d.tp==="join"&&d.uid!==uid&&(Date.now()-d.t)<20000)sys('انضم "'+d.n+'" إلى قروب السوالف');
-  }catch(x){}};
-}
-</script>
-</body>
-</html>
+function sav(d){try{let h=JSON.parse(localStorage.getItem("wa_h")||"[]");if(!h.some(x=>x.id===d.id)){h.push(d);if(h.length>300)h=h.slice(-300);localStorage.setItem("wa_h",JSON.stringify(h));}}catch(e){}}
+function draw(d){if(ids.has(d.id))return;ids.add(d.id);const cn=uN[d.uid]||d.n;uN[d.uid]=cn;const isM=d.uid===uid,w=document.createElement("div");w.className="mw "+(isM?"me":"other");const b=document.createElement("div");b.className="mb";if(!isM){const s=document.createElement("span");s.className="sname";s.setAttribute("data-u",d.uid);s.style.color=col(cn);s.innerText=cn;b.appendChild(s);}const tx=document.createElement("span");tx.innerText=d.txt;b.appendChild(tx);const mt=document.createElement("span");mt.className="meta";mt.innerHTML=tm(d.t)+(isM?" ✓✓":"");b.appendChild(mt);w.appendChild(b);chat.appendChild(w);chat.scrollTop=chat.scrollHeight;}
+function init(){try{JSON.parse(localStorage.getItem("wa_h")||"[]").forEach(d=>{if(d.tp==="chat")draw(d);});}catch(e){}updH();ping("ping");setInterval(()=>{ping("ping");updH();},15000);const es=new EventSource(API+"/sse?since=all");es.onmessage=e=>{try{const r=JSON.parse(e.data);if(!r.message)return;const d=JSON.parse(r.message);if(d.uid&&d.n){if(d.tp==="rename"||!uN[d.uid])updN(d.uid,d.n);if((Date.now()-d.t)<45000){act[d.uid]={n:uN[d.uid]||d.n,t:d.t};updH();}}if(d.tp==="chat"){draw(d);sav(d);}}catch(x){}};}
+</script></body></html>
