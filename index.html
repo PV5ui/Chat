@@ -14,7 +14,6 @@ body{background:#d1d7db;display:flex;justify-content:center;height:100dvh;overfl
 .gname{font-size:17px;font-weight:700}.badge{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:12px;font-size:11px;display:flex;align-items:center;gap:4px}
 .dot{width:7px;height:7px;background:#25d366;border-radius:50%;display:inline-block}
 .mlist{font-size:12px;color:#e2f5f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.cbtn{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:4px}
 .chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
 .sys{align-self:center;background:#fdf4c5;color:#54656f;font-size:12px;padding:5px 12px;border-radius:8px;text-align:center;max-width:85%;margin:4px 0}
 .mw{display:flex;flex-direction:column;max-width:80%}.mw.other{align-self:flex-start}.mw.me{align-self:flex-end}
@@ -42,9 +41,8 @@ body{background:#d1d7db;display:flex;justify-content:center;height:100dvh;overfl
       <div class="trow"><span class="gname">قروب السوالف</span><span class="badge"><span class="dot"></span><span id="cnt">1</span> متصل</span></div>
       <div class="mlist" id="mem">أنت</div>
     </div>
-    <button class="cbtn" onclick="openM()">⋮</button>
   </div>
-  <div class="chat" id="chat"><div class="sys">🔒 الرسائل في هذا القروب عامة وتظهر لجميع المتواجدين حالياً.</div></div>
+  <div class="chat" id="chat"><div class="sys">🔒 الرسائل في هذا القروب محفوظة وتظهر لجميع الأعضاء.</div></div>
   <div class="ftr">
     <div class="ibox"><input type="text" id="inp" placeholder="مراسلة قروب السوالف..." autocomplete="off"></div>
     <button class="sbtn" onclick="send()"><svg viewBox="0 0 24 24"><path d="M1.101 21.757L23.8 12.028 1.101 2.3l.011 7.912 13.623 1.816-13.623 1.817-.011 7.912z"/></svg></button>
@@ -54,39 +52,51 @@ body{background:#d1d7db;display:flex;justify-content:center;height:100dvh;overfl
   <div class="mcard">
     <div style="font-size:36px;margin-bottom:8px">👋</div>
     <h2>حياك في قروب السوالف</h2>
-    <p>اكتب الاسم أو اللقب اللي تبي يظهر للناس</p>
+    <p>اكتب اسمك أو يوزرك (ملاحظة: ما تقدر تغيره بعد الدخول)</p>
     <input type="text" id="uinp" placeholder="مثلاً: أبو فهد، نورة..." maxlength="20">
-    <button onclick="saveU()">دخول القروب</button>
+    <button onclick="saveU()">تأكيد ودخول القروب</button>
   </div>
 </div>
 <script>
 const CH="qroub_alsawalef_wa_live_998877",API="https://"+"ntfy.sh/"+CH,COLS=["#e542a3","#1fa855","#027eb5","#d46b08","#8e44ad","#c0392b","#008069","#2980b9"];
-let me=localStorage.getItem("wa_u")||"",uid=localStorage.getItem("wa_id")||("u_"+Math.random().toString(36).slice(2,9));
+let me=localStorage.getItem("wa_u_locked")||"",uid=localStorage.getItem("wa_id")||("u_"+Math.random().toString(36).slice(2,9));
 localStorage.setItem("wa_id",uid);
 let act={},ids=new Set();
 const chat=document.getElementById("chat"),inp=document.getElementById("inp"),mod=document.getElementById("mod"),uinp=document.getElementById("uinp");
 window.onload=()=>{if(!me)mod.style.display="flex";else{mod.style.display="none";init();}};
-function openM(){uinp.value=me;mod.style.display="flex";}
 function saveU(){
-  const v=uinp.value.trim();if(!v)return alert("اكتب اسمك أولاً!");
-  const first=!me;me=v;localStorage.setItem("wa_u",me);mod.style.display="none";
-  if(first){init();ping("join");}else{ping("ping");updHdr();}
+  if(me)return;
+  const v=uinp.value.trim();if(!v)return alert("اكتب اسمك أو يوزرك أولاً!");
+  me=v;localStorage.setItem("wa_u_locked",me);mod.style.display="none";
+  init();ping("join");
 }
 function col(n){let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return COLS[Math.abs(h)%COLS.length];}
 function tm(t){const d=new Date(t);let h=d.getHours(),m=d.getMinutes(),ap=h>=12?"م":"ص";h=h%12||12;return h+":"+(m<10?"0"+m:m)+" "+ap;}
 function updHdr(){
   const now=Date.now();if(me)act[uid]={n:me,t:now};
   const names=[];let c=0;
-  for(const[k,v]of Object.entries(act)){if(now-v.t<45000){c++;k===uid?names.unshift("أنت"):names.push(v.n);}else delete act[k];}
+  for(const[k,v]of Object.entries(act)){if(now-v.t<45000){c++;k===uid?names.unshift("أنت ("+me+")"):names.push(v.n);}else delete act[k];}
   document.getElementById("cnt").innerText=c||1;document.getElementById("mem").innerText=names.join("، ");
 }
 function ping(tp){if(me)fetch(API,{method:"POST",body:JSON.stringify({tp,uid,n:me,t:Date.now()})}).catch(()=>{});}
 function send(){
   const txt=inp.value.trim();if(!txt||!me)return;inp.value="";
   const p={tp:"chat",id:"m_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),uid,n:me,txt,t:Date.now()};
-  draw(p);fetch(API,{method:"POST",body:JSON.stringify(p)}).catch(()=>{});
+  draw(p);saveLocal(p);fetch(API,{method:"POST",body:JSON.stringify(p)}).catch(()=>{});
 }
 inp.addEventListener("keypress",e=>{if(e.key==="Enter")send();});
+function saveLocal(d){
+  try{
+    let h=JSON.parse(localStorage.getItem("wa_hist")||"[]");
+    if(!h.some(x=>x.id===d.id)){h.push(d);if(h.length>300)h=h.slice(-300);localStorage.setItem("wa_hist",JSON.stringify(h));}
+  }catch(e){}
+}
+function loadLocal(){
+  try{
+    const h=JSON.parse(localStorage.getItem("wa_hist")||"[]");
+    h.forEach(d=>{if(d.tp==="chat")draw(d);});
+  }catch(e){}
+}
 function draw(d){
   if(ids.has(d.id))return;ids.add(d.id);
   const isMe=d.uid===uid,w=document.createElement("div");w.className="mw "+(isMe?"me":"other");
@@ -98,12 +108,12 @@ function draw(d){
 }
 function sys(t){const d=document.createElement("div");d.className="sys";d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
 function init(){
-  updHdr();ping("ping");setInterval(()=>{ping("ping");updHdr();},15000);
-  const es=new EventSource(API+"/sse?since=1h");
+  loadLocal();updHdr();ping("ping");setInterval(()=>{ping("ping");updHdr();},15000);
+  const es=new EventSource(API+"/sse?since=all");
   es.onmessage=e=>{try{
     const r=JSON.parse(e.data);if(!r.message)return;const d=JSON.parse(r.message);
     if(d.uid&&d.n&&(Date.now()-d.t)<45000){act[d.uid]={n:d.n,t:d.t};updHdr();}
-    if(d.tp==="chat")draw(d);
+    if(d.tp==="chat"){draw(d);saveLocal(d);}
     else if(d.tp==="join"&&d.uid!==uid&&(Date.now()-d.t)<20000)sys('انضم "'+d.n+'" إلى قروب السوالف');
   }catch(x){}};
 }
